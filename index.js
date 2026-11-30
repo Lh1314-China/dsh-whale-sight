@@ -56,7 +56,7 @@ const DEFAULTS = {
   audioDir: '',
   frameConcurrency: 4,
   ytdlpPath: '',
-  downloadDir: '',
+  downloadDir: join(tmpdir(), 'dsh-whale-sight', 'downloads'),
   maxDownloadHeight: 720,
   maxDownloadMB: 2048,
   downloadTimeoutMs: 600000,
@@ -83,17 +83,6 @@ const DEFAULTS = {
   whisperModelPath: '',
   whisperThreads: 4,
 };
-
-/**
- * Where downloaded videos are cached. An empty config value falls back to the
- * per-user cache directory, so a fresh install never writes to a fixed path.
- * @param {typeof DEFAULTS} config - effective config.
- * @returns {string} absolute directory.
- */
-function resolveDownloadDir(config) {
-  if (config.downloadDir) return config.downloadDir;
-  return join(process.env.LOCALAPPDATA || tmpdir(), 'dsh-whale-sight', 'cache');
-}
 
 /** Model-facing parameters. */
 const PARAMETERS = {
@@ -494,7 +483,7 @@ function mergeSignal(config, exec) {
  */
 async function downloadBilibili(config, url, exec) {
   const bvid = await resolveBvid(config, url, exec);
-  const target = join(resolveDownloadDir(config), `${bvid}.mp4`);
+  const target = join(config.downloadDir, `${bvid}.mp4`);
   if (existsSync(target)) {
     if (await isCachedVideoUsable(config, target, exec)) return target;
     await rm(target, { force: true });
@@ -568,14 +557,14 @@ async function downloadVideo(config, url, exec) {
   if (!isAllowedHost(host, config.allowedDomains)) {
     throw new Error(`host "${host}" is not in allowedDomains; add it in the plugin config first`);
   }
-  await mkdir(resolveDownloadDir(config), { recursive: true });
+  await mkdir(config.downloadDir, { recursive: true });
   if (isBilibiliHost(host)) return downloadBilibili(config, url, exec);
   if (config.ytdlpPath === '') {
     throw new Error('video URLs need a downloader: set ytdlpPath to a yt-dlp executable in the plugin config');
   }
   const args = buildYtdlpArgs({
     url,
-    outputDir: resolveDownloadDir(config),
+    outputDir: config.downloadDir,
     maxHeight: config.maxDownloadHeight,
     maxMB: config.maxDownloadMB,
     proxy: config.proxy,

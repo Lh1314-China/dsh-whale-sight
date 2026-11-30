@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-sight",
-  "version": "0.10.2",
+  "version": "0.10.3",
   "description": "Video vision for DeepSeek Harness: sample a clip with ffmpeg, return timestamped frames or one labelled contact sheet as native image attachments.",
   "type": "module",
   "main": "./index.js",
@@ -13,9 +13,9 @@
     "lib/*.js",
     "scripts/audio-tag.py",
     "scripts/install-engines.ps1",
+    "scripts/check-env.ps1",
     "cordis.patch.yml",
     "README.md",
-    "CHANGELOG.md",
     "NOTICE",
     "LICENSE"
   ],
@@ -49,6 +49,11 @@
     "name": "Lh1314-China",
     "url": "https://github.com/Lh1314-China"
   },
+  "license": "MIT",
+  "scripts": {
+    "check": "node --check index.js && node --check lib/plan.js && node --check lib/ffmpeg.js",
+    "test": "node --test test/unit/*.test.js"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Lh1314-China/dsh-whale-sight.git"
@@ -56,10 +61,5 @@
   "homepage": "https://github.com/Lh1314-China/dsh-whale-sight#readme",
   "bugs": {
     "url": "https://github.com/Lh1314-China/dsh-whale-sight/issues"
-  },
-  "license": "MIT",
-  "scripts": {
-    "check": "node --check index.js && node --check lib/plan.js && node --check lib/ffmpeg.js",
-    "test": "node --test test/unit/*.test.js"
   }
 }

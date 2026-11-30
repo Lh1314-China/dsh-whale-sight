@@ -59,7 +59,8 @@
         # URL sources: yt-dlp executable, download cache, and limits. Leave ytdlpPath
         # empty to accept local files only.
         ytdlpPath: ''
-        downloadDir: ''
+        # downloadDir is omitted on purpose: the default is
+        # <system temp>\dsh-whale-sight\downloads. Point it elsewhere to keep clips.
         maxDownloadHeight: 720
         maxDownloadMB: 2048
         downloadTimeoutMs: 600000

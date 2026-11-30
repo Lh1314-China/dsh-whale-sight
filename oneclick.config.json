@@ -1,0 +1,44 @@
+{
+  "name": "dsh-whale-sight",
+  "version": "0.10.3",
+  "title": "鲸鱼视线",
+  "summary": "用 ffmpeg 把一段视频拆成带时间戳的图片，作为原生图片附件交给会看图的模型：均匀抽帧、按镜头取样，或压成一张接触表。",
+  "capabilities": [
+    "注册 watch_video 工具，本地文件或 http(s) 链接都能看",
+    "auto 采样：低分辨率代理扫描镜头切换后取代表帧，even 则等距抽帧",
+    "接触表或逐帧图两种交付，带时间戳与真实覆盖率",
+    "timestamps / start / end 精确定位，长视频可分段续读",
+    "默认读自带字幕；音轨优先走宿主语音转写",
+    "B 站链接走 curl + WBI 下载，其它白名单域名走 yt-dlp"
+  ],
+  "limits": [
+    "必须自备 ffmpeg 与 ffprobe，插件不捆绑",
+    "装完需要重启 DSH 才会出现 watch_video",
+    "接触表单格过小会丢细节，要细节就提高 width 或改逐帧",
+    "auto 采样会去重，镜头内细微变化可能被丢掉；代理扫描默认只看前 600 秒",
+    "没有宿主语音 provider 时只保存 WAV 并给出路径，不会假装转写过",
+    "下载缓存默认在系统临时目录 dsh-whale-sight\\downloads，不自动清理",
+    "抽出的帧作为普通图片附件持久保存，不自动删除"
+  ],
+  "coworkers": [
+    { "plugin": "dsh-whale-gaze", "why": "gaze 看眼前实时小帧，sight 读已录成的长片；先发现值得看，再逐段读" },
+    { "plugin": "dsh-whale-ears", "why": "语音说「帮我看这段视频」，转成文字后模型直接 watch_video 抽帧" },
+    { "plugin": "dsh-shiori-bridge", "why": "sight 看完一段视频的结论可 relay 给另一个会话继续用，不必重复抽帧" }
+  ],
+  "engines": [
+    {
+      "name": "ffmpeg / ffprobe",
+      "why": "探测视频、抽帧、拼接触表；B 站下载后还要合并音视频。插件不捆绑",
+      "install": "winget install Gyan.FFmpeg\n# 或者用包内脚本（默认不下载）：\n#   .\\scripts\\install-engines.ps1 -DryRun\n#   .\\scripts\\install-engines.ps1 -FFmpeg"
+    },
+    {
+      "name": "yt-dlp（可选）",
+      "why": "只有下载 B 站以外的白名单域名才需要",
+      "install": "winget install yt-dlp.yt-dlp\n# 或从 https://github.com/yt-dlp/yt-dlp/releases 下载 yt-dlp.exe，\n# 再把 ytdlpPath 指到它"
+    }
+  ],
+  "next": "重启 DSH，先在 PowerShell 跑 scripts\\check-env.ps1 确认 ffmpeg 能解析到，再让模型调 watch_video 看一段本地视频。",
+  "tools": [
+    { "name": "watch_video", "what": "看视频：path 给本地文件或 http(s) 链接；frames / timestamps / start / end 选采样点；layout 选接触表或逐帧；width 控图宽；carry 续读；subtitles / transcript / language 控字幕与转写" }
+  ]
+}
